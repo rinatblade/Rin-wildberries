@@ -14,19 +14,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - id: java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - id: android
+        uses: android-actions/setup-android@v3
 
-      - uses: gradle/actions/setup-gradle@v4
+      - id: gsetup
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - id: build
+        name: Build APK
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
 
       - name: Prepare APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Rin-wildberries.apk
@@ -43,3 +49,18 @@ jobs:
           name: Rin-wildberries 1.0.${{ github.run_number }}
           files: Rin-wildberries.apk
           make_latest: true
+
+      # Лог сборки в отдельную ветку buildlog, чтобы причину ошибки было видно из репозитория
+      - name: Publish build log
+        if: always()
+        run: |
+          mkdir -p /tmp/log
+          if [ -f build.log ]; then tail -n 400 build.log > /tmp/log/build.log; else echo "build.log not created" > /tmp/log/build.log; fi
+          echo "java=${{ steps.java.outcome }} android=${{ steps.android.outcome }} gradle_setup=${{ steps.gsetup.outcome }} build=${{ steps.build.outcome }}" > /tmp/log/status.txt
+          cd /tmp/log
+          git init -q -b buildlog
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -q -m "build log run ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" buildlog
