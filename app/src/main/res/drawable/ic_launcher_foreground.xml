@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- ручки пакета -->
+    <path
+        android:pathData="M44,46 L44,40 A10,10 0 0 1 64,40 L64,46"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- корпус пакета -->
+    <path
+        android:pathData="M32,46 L76,46 L76,76 A6,6 0 0 1 70,82 L38,82 A6,6 0 0 1 32,76 Z"
+        android:fillColor="#FFFFFF" />
+    <!-- лупа -->
+    <path
+        android:pathData="M46,62 A8,8 0 1 0 62,62 A8,8 0 1 0 46,62"
+        android:strokeColor="#CB11AB"
+        android:strokeWidth="3.5"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M60,68 L68,76"
+        android:strokeColor="#CB11AB"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round" />
+</vector>
