@@ -21,7 +21,13 @@ jobs:
           java-version: '17'
 
       - id: android
-        uses: android-actions/setup-android@v3
+        name: Android SDK licenses
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          ls "$ANDROID_HOME" || true
+          (yes | "$SDKM" --licenses > /dev/null) || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" || true
 
       - id: gsetup
         uses: gradle/actions/setup-gradle@v4
