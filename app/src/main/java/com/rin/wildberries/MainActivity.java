@@ -339,11 +339,9 @@ public class MainActivity extends Activity {
             try {
                 result = WbApi.search(q);
             } catch (WbApi.ApiException e) {
-                err = "Не удалось получить данные Wildberries (" + e.getMessage() + ").\n"
-                        + "Возможно, сервис временно ограничил доступ. Попробуйте позже "
-                        + "или откройте поиск прямо на Wildberries.";
+                err = String.valueOf(e.getMessage());
             } catch (Throwable e) {
-                err = "Ошибка при поиске: " + e;
+                err = String.valueOf(e);
             }
             final List<Product> fr = result;
             final String fe = err;
@@ -351,15 +349,40 @@ public class MainActivity extends Activity {
                 if (myTicket != ticket || isFinishing()) {
                     return;
                 }
-                loading = false;
-                error = fe;
-                pool = fr;
-                applySort();
-                adapter.notifyDataSetChanged();
-                list.setSelection(0);
-                refreshState();
+                if (fr != null) {
+                    deliver(fr, null);
+                } else {
+                    startWebSearch(q, myTicket, fe);
+                }
             });
         });
+    }
+
+    /** Прямой запрос не удался (защита от ботов) — ищем через скрытый встроенный браузер. */
+    private void startWebSearch(final String q, final int myTicket, final String nativeErr) {
+        new WbWebSearch(this, q, (found, webErr) -> {
+            if (myTicket != ticket || isFinishing()) {
+                return;
+            }
+            if (found != null) {
+                deliver(found, null);
+            } else {
+                deliver(null, "Не удалось получить данные Wildberries.\n"
+                        + "Прямой запрос: " + nativeErr + "\n"
+                        + "Через браузер: " + webErr + "\n"
+                        + "Откройте поиск прямо на Wildberries.");
+            }
+        }).start();
+    }
+
+    private void deliver(List<Product> result, String err) {
+        loading = false;
+        error = err;
+        pool = result;
+        applySort();
+        adapter.notifyDataSetChanged();
+        list.setSelection(0);
+        refreshState();
     }
 
     private void applySort() {

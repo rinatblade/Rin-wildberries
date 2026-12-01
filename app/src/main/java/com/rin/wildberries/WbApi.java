@@ -153,7 +153,7 @@ final class WbApi {
     }
 
     /** Возвращает null, если ответ не похож на выдачу (например, HTML-заглушка защиты от ботов). */
-    private static List<Product> parse(String json) {
+    static List<Product> parse(String json) {
         String s = json.trim();
         if (s.isEmpty() || s.charAt(0) != '{') {
             return null;
